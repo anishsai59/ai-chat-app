@@ -1,0 +1,387 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* =========================================================
+   Design Tokens — Light & Dark Themes
+   Inspired by ChatGPT, Claude, and Gemini
+   ========================================================= */
+:root {
+  color-scheme: light;
+  --bg-app: #ffffff;
+  --bg-sidebar: #f6f6f7;
+  --bg-surface: #ffffff;
+  --bg-surface-hover: #efeff1;
+  --bg-surface-active: #e6e6e9;
+  --bg-user-bubble: #f2f2f4;
+  --bg-input: #ffffff;
+  --bg-code: #f5f6f8;
+  --bg-code-header: #eceef2;
+  --bg-backdrop: rgba(15, 15, 18, 0.35);
+
+  --border-subtle: rgba(24, 24, 27, 0.08);
+  --border-default: rgba(24, 24, 27, 0.14);
+  --border-strong: rgba(24, 24, 27, 0.24);
+
+  --text-primary: #18181b;
+  --text-secondary: #52525b;
+  --text-muted: #71717a;
+  --text-inverse: #ffffff;
+
+  --accent: #18181b;
+  --accent-hover: #27272a;
+  --accent-fg: #ffffff;
+  --accent-soft: #f0f0f2;
+  --brand: #2563eb;
+  --brand-soft: rgba(37, 99, 235, 0.1);
+
+  --danger: #dc2626;
+  --danger-soft: rgba(220, 38, 38, 0.08);
+  --success: #16a34a;
+
+  --shadow-composer: 0 2px 12px rgba(0, 0, 0, 0.06), 0 0 0 1px var(--border-default);
+  --shadow-composer-focus: 0 4px 20px rgba(0, 0, 0, 0.08), 0 0 0 1px var(--border-strong);
+  --shadow-popover: 0 12px 32px rgba(0, 0, 0, 0.12), 0 0 0 1px var(--border-subtle);
+}
+
+.dark {
+  color-scheme: dark;
+  --bg-app: #141416;
+  --bg-sidebar: #1b1b1e;
+  --bg-surface: #1f1f23;
+  --bg-surface-hover: #28282d;
+  --bg-surface-active: #303036;
+  --bg-user-bubble: #27272b;
+  --bg-input: #1f1f23;
+  --bg-code: #0f0f12;
+  --bg-code-header: #1a1a1f;
+  --bg-backdrop: rgba(0, 0, 0, 0.6);
+
+  --border-subtle: rgba(255, 255, 255, 0.07);
+  --border-default: rgba(255, 255, 255, 0.11);
+  --border-strong: rgba(255, 255, 255, 0.2);
+
+  --text-primary: #ececef;
+  --text-secondary: #a1a1aa;
+  --text-muted: #71717a;
+  --text-inverse: #141416;
+
+  --accent: #f4f4f5;
+  --accent-hover: #e4e4e7;
+  --accent-fg: #141416;
+  --accent-soft: #27272b;
+  --brand: #60a5fa;
+  --brand-soft: rgba(96, 165, 250, 0.14);
+
+  --danger: #f87171;
+  --danger-soft: rgba(248, 113, 113, 0.12);
+  --success: #4ade80;
+
+  --shadow-composer: 0 4px 20px rgba(0, 0, 0, 0.28), 0 0 0 1px var(--border-default);
+  --shadow-composer-focus: 0 6px 28px rgba(0, 0, 0, 0.36), 0 0 0 1px var(--border-strong);
+  --shadow-popover: 0 16px 40px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--border-default);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    font-family: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background-color: var(--bg-app);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  code,
+  pre {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  button,
+  a {
+    cursor: pointer;
+  }
+}
+
+/* Smooth theme color transitions */
+.theme-transition,
+.theme-transition * {
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-default);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-strong);
+}
+
+/* =========================================================
+   Animations (subtle & respects prefers-reduced-motion)
+   ========================================================= */
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes typing-bounce {
+  0%, 80%, 100% {
+    transform: translateY(0);
+    opacity: 0.4;
+  }
+  40% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-message-in {
+  animation: fade-in-up 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-fade-in {
+  animation: fade-in 180ms ease both;
+}
+
+.animate-modal-in {
+  animation: modal-in 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.typing-dot {
+  animation: typing-bounce 1.2s infinite ease-in-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-transition,
+  .theme-transition *,
+  .animate-message-in,
+  .animate-fade-in,
+  .animate-modal-in,
+  .typing-dot {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* =========================================================
+   Markdown Prose Styling
+   ========================================================= */
+.chat-markdown {
+  font-size: 0.96875rem;
+  line-height: 1.72;
+  color: var(--text-primary);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.chat-markdown > *:first-child {
+  margin-top: 0;
+}
+
+.chat-markdown > *:last-child {
+  margin-bottom: 0;
+}
+
+.chat-markdown p {
+  margin: 0.75em 0;
+}
+
+.chat-markdown h1,
+.chat-markdown h2,
+.chat-markdown h3,
+.chat-markdown h4 {
+  font-weight: 650;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+  margin-top: 1.35em;
+  margin-bottom: 0.55em;
+  color: var(--text-primary);
+}
+
+.chat-markdown h1 { font-size: 1.45em; }
+.chat-markdown h2 { font-size: 1.25em; }
+.chat-markdown h3 { font-size: 1.1em; }
+.chat-markdown h4 { font-size: 1em; }
+
+.chat-markdown ul,
+.chat-markdown ol {
+  margin: 0.7em 0;
+  padding-left: 1.5em;
+}
+
+.chat-markdown ul {
+  list-style-type: disc;
+}
+
+.chat-markdown ol {
+  list-style-type: decimal;
+}
+
+.chat-markdown li {
+  margin: 0.3em 0;
+}
+
+.chat-markdown li > p {
+  margin: 0.25em 0;
+}
+
+.chat-markdown strong {
+  font-weight: 650;
+  color: var(--text-primary);
+}
+
+.chat-markdown a {
+  color: var(--brand);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.chat-markdown a:hover {
+  opacity: 0.85;
+}
+
+.chat-markdown blockquote {
+  margin: 0.9em 0;
+  padding: 0.25em 0 0.25em 1em;
+  border-left: 3px solid var(--border-strong);
+  color: var(--text-secondary);
+}
+
+.chat-markdown hr {
+  margin: 1.4em 0;
+  border: 0;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.chat-markdown :not(pre) > code {
+  font-size: 0.86em;
+  padding: 0.16em 0.42em;
+  border-radius: 6px;
+  background-color: var(--bg-surface-hover);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+}
+
+.chat-markdown .table-wrapper {
+  overflow-x: auto;
+  margin: 1em 0;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+}
+
+.chat-markdown table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9em;
+}
+
+.chat-markdown th,
+.chat-markdown td {
+  padding: 0.55em 0.85em;
+  text-align: left;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.chat-markdown tr:last-child td {
+  border-bottom: none;
+}
+
+.chat-markdown th {
+  font-weight: 600;
+  background-color: var(--bg-surface-hover);
+}
+
+/* =========================================================
+   Syntax Highlighting (highlight.js) — Theme Aware
+   ========================================================= */
+.hljs {
+  background: transparent;
+  color: var(--text-primary);
+}
+
+/* Light theme syntax */
+.hljs-comment,
+.hljs-quote { color: #6a737d; font-style: italic; }
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-subst { color: #d73a49; }
+.hljs-string,
+.hljs-doctag,
+.hljs-addition { color: #22863a; }
+.hljs-number,
+.hljs-literal,
+.hljs-variable,
+.hljs-template-variable,
+.hljs-attr { color: #005cc5; }
+.hljs-title,
+.hljs-section,
+.hljs-selector-id { color: #6f42c1; }
+.hljs-type,
+.hljs-class .hljs-title,
+.hljs-built_in { color: #e36209; }
+.hljs-deletion { color: #b31d28; }
+
+/* Dark theme syntax */
+.dark .hljs-comment,
+.dark .hljs-quote { color: #8b949e; font-style: italic; }
+.dark .hljs-keyword,
+.dark .hljs-selector-tag,
+.dark .hljs-subst { color: #ff7b72; }
+.dark .hljs-string,
+.dark .hljs-doctag,
+.dark .hljs-addition { color: #a5d6ff; }
+.dark .hljs-number,
+.dark .hljs-literal,
+.dark .hljs-variable,
+.dark .hljs-template-variable,
+.dark .hljs-attr { color: #79c0ff; }
+.dark .hljs-title,
+.dark .hljs-section,
+.dark .hljs-selector-id { color: #d2a8ff; }
+.dark .hljs-type,
+.dark .hljs-class .hljs-title,
+.dark .hljs-built_in { color: #ffa657; }
+.dark .hljs-deletion { color: #ffa198; }

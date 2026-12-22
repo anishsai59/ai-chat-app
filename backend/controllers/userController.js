@@ -1,6 +1,8 @@
 import User from "../model/userSchema.js";
-import jwt from "jsonwebtoken"
-import bcrypt from "bcrypt"
+import jwt from "jsonwebtoken";
+import bcrypt from "bcrypt";
+import { signupSchema, loginSchema } from "../validators/userValidators.js";
+import { resetUsageIfNeeded } from "../utils/userUsage.js";
 
 
 const createToken = (id, email) => {
@@ -13,9 +15,13 @@ const createToken = (id, email) => {
     return token;
 }
 
+const isProduction = process.env.NODE_ENV === "production";
+
 const cookieOption = {
-    httpOnly: true,              // js cannot access the cookie
-    secure: false,               // http also access the bcz we are in development phase
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: isProduction ? "none" : "lax",
+    path: "/",
     maxAge: 60 * 60 * 1000
 }
 
@@ -132,7 +138,9 @@ export const logout = async (req, res) => {
 
     res.clearCookie("token", {
         httpOnly: true,
-        secure: false,
+        secure: isProduction,
+        sameSite: isProduction ? "none" : "lax",
+        path: "/",
     })
 
     res.status(200).json({
@@ -144,7 +152,7 @@ export const profile = async (req, res) => {
     try {
         res.status(200).json({
             name: req.user.name,
-            aga: req.user.age,
+            age: req.user.age,
             email: req.user.email,
             usage: req.user.usage
         })
@@ -154,5 +162,24 @@ export const profile = async (req, res) => {
         res.status(500).json({
             message: "Internal Server Error"
         })
+    }
+}
+
+export const getUsage = async (req, res) => {
+    try {
+        await resetUsageIfNeeded(req.user);
+
+        res.status(200).json({
+            tokenUsed: req.user.usage.tokenUsed,
+            tokenLimit: req.user.usage.tokenLimit,
+            totalTokenUsed: req.user.usage.totalTokenUsed,
+            resetAt: req.user.usage.resetAt,
+        });
+    }
+    catch (err) {
+        console.log(err);
+        res.status(500).json({
+            message: "Internal Server Error"
+        });
     }
 }

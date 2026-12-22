@@ -3,7 +3,6 @@ import Message from "../model/messageSchema.js"
 
 
 
-
 export const getRecentChat = async (req, res) => {
     try {
 
@@ -31,7 +30,7 @@ export const getSingleChat = async (req, res) => {
 
         const { chatId } = req.params;
 
-        const chat = Chat.findOne({ _id: chatId, userId: req.user._id })
+        const chat = await Chat.findOne({ _id: chatId, userId: req.user._id })
 
         if (!chat) {
             return res.status(404).json({

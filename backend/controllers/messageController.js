@@ -1,8 +1,8 @@
-import Chat from "../model/chatSchema.js"
-import Message from "../model/messageSchema.js"
 import mongoose from "mongoose";
-import openRouter from "../config/openRouter.js";
+import Chat from "../model/chatSchema.js";
+import Message from "../model/messageSchema.js";
 import { generateAIResponse } from "../service/openRouterService.js";
+import { updateSummaryIfNeeded } from "../service/summaryService.js";
 import { buildMessagesForAI } from "../utils/chatContext.js";
 import {
     resetUsageIfNeeded,
@@ -11,10 +11,42 @@ import {
 } from "../utils/userUsage.js";
 import { addChatTokenUsage } from "../utils/tokenUsage.js";
 
+export const getMessages = async (req, res) => {
+    try {
+        const { chatId } = req.params;
 
-// getMessage, sendMessage
+        if (!mongoose.Types.ObjectId.isValid(chatId)) {
+            return res.status(400).json({
+                message: "Invalid chat id"
+            });
+        }
 
-export const getMessage = async (req, res) => {
+        const chat = await Chat.findOne({
+            _id: chatId,
+            userId: req.user._id,
+        });
+
+        if (!chat) {
+            return res.status(404).json({
+                message: "Chat not found"
+            });
+        }
+
+        const msg = await Message.find({
+            chatId: chat._id,
+            userId: req.user._id,
+        }).sort({ createdAt: 1 });
+
+        res.status(200).json({ msg });
+    } catch (err) {
+        console.log(err);
+        res.status(500).json({
+            message: "Internal Server Error"
+        });
+    }
+};
+
+export const sendMessage = async (req, res) => {
     try {
         const { chatId } = req.params;
         const { content, model } = req.body;
@@ -39,7 +71,6 @@ export const getMessage = async (req, res) => {
 
         // 2. Existing chat case
         if (chatId) {
-            // Check valid MongoDB ObjectId
             if (!mongoose.Types.ObjectId.isValid(chatId)) {
                 return res.status(400).json({
                     message: "Invalid chat id"
@@ -48,7 +79,7 @@ export const getMessage = async (req, res) => {
 
             chat = await Chat.findOne({
                 _id: chatId,
-                userId: req.user._id
+                userId: req.user._id,
             });
 
             if (!chat) {
@@ -57,7 +88,6 @@ export const getMessage = async (req, res) => {
                 });
             }
         }
-
         // 3. New chat case
         else {
             if (!model) {
@@ -72,9 +102,6 @@ export const getMessage = async (req, res) => {
                 topic: content.trim().slice(0, 40),
             });
         }
-
-
-
 
         const oldMessages = await Message.find({
             chatId: chat._id,
@@ -97,7 +124,7 @@ export const getMessage = async (req, res) => {
             chatId: chat._id,
             role: "user",
             content: content.trim(),
-            userId: req.user._id
+            userId: req.user._id,
         });
 
         const assistantMessage = await Message.create({
@@ -122,63 +149,58 @@ export const getMessage = async (req, res) => {
             chatId: chat._id,
             reply: aiReply,
             usage,
+            tokenUsed: req.user.usage.tokenUsed,
+            tokenLimit: req.user.usage.tokenLimit,
             userMessage,
             assistantMessage,
         });
 
-        updateSummaryIfNeeded(chat._id);
-    }
-    catch (err) {
-        console.log(err)
+        updateSummaryIfNeeded(chat._id).catch((err) => console.log("Summary error:", err));
+    } catch (err) {
+        console.log(err);
         res.status(500).json({
             message: "Internal Server Error"
-        })
+        });
     }
-}
+};
 
-export const sendMessage = async (req, res) => {
+export const deleteMessage = async (req, res) => {
     try {
+        const { chatId, messageId } = req.params;
 
-        const { chatId } = req.params;
-        const { content } = req.body;
-
-        if (!content || content.trim() === "") {
+        if (
+            !mongoose.Types.ObjectId.isValid(chatId) ||
+            !mongoose.Types.ObjectId.isValid(messageId)
+        ) {
             return res.status(400).json({
-                message: "You didn't send any message"
-            })
+                message: "Invalid chat or message id"
+            });
         }
 
-
-        const chat = await Chat.findOne({
-            _id: chatId,
-            userId: req.user._id
-        })
-
-        const userMessage = await Message.create({
+        const deleted = await Message.findOneAndDelete({
+            _id: messageId,
+            chatId,
             userId: req.user._id,
-            chatId: chatId,
-            role: "user",
-            content: content,
-        })
-
-        const dummyReply = "Hello from reply"
-
-        const assistantMessage = await Message.create({
-            userId: req.user._id,
-            chatId: chatId,
-            role: "assistant",
-            content: dummyReply,
         });
 
-        res.status(201).json({
-            message: dummyReply
-        })
+        if (!deleted) {
+            return res.status(404).json({
+                message: "Message not found"
+            });
+        }
 
-    }
-    catch (err) {
-        console.log(err)
+        await Chat.updateOne(
+            { _id: chatId, userId: req.user._id, messageCount: { $gt: 0 } },
+            { $inc: { messageCount: -1 } }
+        );
+
+        res.status(200).json({
+            message: "Message deleted successfully"
+        });
+    } catch (err) {
+        console.log(err);
         res.status(500).json({
             message: "Internal Server Error"
-        })
+        });
     }
-}
+};
