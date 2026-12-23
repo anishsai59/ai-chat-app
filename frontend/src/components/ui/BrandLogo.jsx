@@ -17,7 +17,7 @@ export default function BrandLogo({ size = "md", showText = true }) {
       </span>
       {showText && (
         <span className="text-[15px] font-semibold tracking-tight text-(--text-primary)">
-          Chat App
+          Ai Chat App
         </span>
       )}
     </span>
