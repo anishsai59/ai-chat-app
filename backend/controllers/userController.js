@@ -11,7 +11,7 @@ const createToken = (id, email) => {
         throw new Error("JWT Secret key is Missing")
     }
 
-    const token = jwt.sign({ id, email }, process.env.JWT_SECRET, { expiresIn: "1h" })
+    const token = jwt.sign({ id, email }, process.env.JWT_SECRET, { expiresIn: "7d" })
     return token;
 }
 
@@ -20,9 +20,9 @@ const isProduction = process.env.NODE_ENV === "production";
 const cookieOption = {
     httpOnly: true,
     secure: isProduction,
-    sameSite: isProduction ? "none" : "lax",
+    sameSite: isProduction ? "lax" : "lax",
     path: "/",
-    maxAge: 60 * 60 * 1000
+    maxAge: 7 * 24 * 60 * 60 * 1000,
 }
 
 export const signup = async (req, res) => {
